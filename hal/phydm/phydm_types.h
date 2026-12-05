@@ -131,10 +131,11 @@ enum rt_spinlock_type {
 	#define	u64		u8Byte
 	#define	s64		s8Byte
 
-	#define	timer_list	_RT_TIMER
+	#define	phydm_timer_list	_RT_TIMER
 	
 
 #elif (DM_ODM_SUPPORT_TYPE == ODM_AP)
+	#define	phydm_timer_list	timer_list
 	#include "../typedef.h"
 
 	#ifdef CONFIG_PCI_HCI
@@ -151,6 +152,7 @@ enum rt_spinlock_type {
 	#define	boolean	bool
 
 #elif (DM_ODM_SUPPORT_TYPE == ODM_CE) && defined(DM_ODM_CE_MAC80211)
+	#define	phydm_timer_list	timer_list
 
 	#include <asm/byteorder.h>
 
@@ -194,6 +196,7 @@ enum rt_spinlock_type {
 	#define	boolean		bool
 
 #elif (DM_ODM_SUPPORT_TYPE == ODM_CE)
+	#define	phydm_timer_list	rtw_timer_list
 	#include <drv_types.h>
 
 	#ifdef CONFIG_USB_HCI

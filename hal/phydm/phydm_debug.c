@@ -791,7 +791,7 @@ phydm_bb_debug_info(
 		else if (*p_dm->p_band_width == CHANNEL_WIDTH_40)
 			factor = "128/108";
 		else if (*p_dm->p_band_width == CHANNEL_WIDTH_20) {
-			if (RX_HT != 2 || RX_HT != 1)
+			if (RX_HT == 2 || RX_HT == 1)
 				factor = "64/52";	/*HT or VHT*/
 			else
 				factor = "64/48";	/*legacy*/
@@ -834,7 +834,7 @@ void phydm_sbd_check(
 #endif
 
 void phydm_sbd_callback(
-	struct timer_list		*p_timer
+	struct phydm_timer_list		*p_timer
 )
 {
 #ifdef CONFIG_PHYDM_DEBUG_FUNCTION
