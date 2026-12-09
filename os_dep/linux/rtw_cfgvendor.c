@@ -335,6 +335,45 @@ static int rtw_cfgvendor_get_feature_set(struct wiphy *wiphy,
 	return err;
 }
 
+static int rtw_cfgvendor_logger_get_version(struct wiphy *wiphy,
+	struct wireless_dev *wdev, const void *data, int len)
+{
+	_adapter *padapter = GET_PRIMARY_ADAPTER(wiphy_to_adapter(wiphy));
+	HAL_DATA_TYPE *hal = GET_HAL_DATA(padapter);
+	const struct nlattr *iter;
+	char buf[96] = "";
+	int rem;
+
+	nla_for_each_attr(iter, data, len, rem) {
+		switch (nla_type(iter)) {
+		case LOGGER_ATTRIBUTE_GET_DRIVER:
+			strscpy(buf, DRIVERVERSION, sizeof(buf));
+			break;
+		case LOGGER_ATTRIBUTE_GET_FW:
+			snprintf(buf, sizeof(buf), "v%d.%d",
+				 hal->firmware_version,
+				 hal->firmware_sub_version);
+			break;
+		default:
+			return -EINVAL;
+		}
+	}
+
+	return rtw_cfgvendor_send_cmd_reply(wiphy, wdev_to_ndev(wdev), buf,
+					    strlen(buf));
+}
+
+/* DFS channels follow the channel plan, only allow keeping them on */
+static int rtw_cfgvendor_set_nodfs_flag(struct wiphy *wiphy,
+	struct wireless_dev *wdev, const void *data, int len)
+{
+	if (len < nla_total_size(sizeof(u32)) ||
+	    nla_type(data) != ANDR_WIFI_ATTRIBUTE_NODFS_SET)
+		return -EINVAL;
+
+	return nla_get_u32(data) ? -EOPNOTSUPP : 0;
+}
+
 static int rtw_cfgvendor_get_feature_set_matrix(struct wiphy *wiphy,
 		struct wireless_dev *wdev, const void  *data, int len)
 {
@@ -1476,6 +1515,28 @@ static const struct wiphy_vendor_command rtw_vendor_cmds[] = {
 		.policy = VENDOR_CMD_RAW_DATA,
 #endif
 		.doit = rtw_cfgvendor_get_feature_set_matrix
+	},
+	{
+		{
+			.vendor_id = OUI_GOOGLE,
+			.subcmd = WIFI_SUBCMD_NODFS_SET
+		},
+		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 3, 0))
+		.policy = VENDOR_CMD_RAW_DATA,
+#endif
+		.doit = rtw_cfgvendor_set_nodfs_flag
+	},
+	{
+		{
+			.vendor_id = OUI_GOOGLE,
+			.subcmd = LOGGER_GET_VER
+		},
+		.flags = WIPHY_VENDOR_CMD_NEED_WDEV | WIPHY_VENDOR_CMD_NEED_NETDEV,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(5, 3, 0))
+		.policy = VENDOR_CMD_RAW_DATA,
+#endif
+		.doit = rtw_cfgvendor_logger_get_version
 	}
 };
 
